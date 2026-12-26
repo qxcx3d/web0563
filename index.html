@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭整理计划</title>
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --card: #fffdf8;
+    --ink: #2f3a34;
+    --muted: #6f7c74;
+    --green: #3f7d5a;
+    --green-soft: #e4f0e7;
+    --line: #e4ded2;
+    --accent: #d9824b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: 1px; }
+  .sub { color: var(--muted); margin: 0; font-size: 15px; }
+  .progress-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .bar { flex: 1; min-width: 180px; height: 12px; background: var(--green-soft); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 99px; transition: width .25s; }
+  .pct { font-weight: 700; color: var(--green); min-width: 48px; text-align: right; }
+  h2 { font-size: 19px; margin: 34px 0 14px; display: flex; align-items: center; gap: 8px; }
+  h2::before { content: ""; width: 5px; height: 19px; background: var(--green); border-radius: 3px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+  }
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .principle { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .principle b { display: block; margin-bottom: 4px; color: var(--green); }
+  .principle span { color: var(--muted); font-size: 14px; }
+  .week {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .week h3 { margin: 0 0 10px; font-size: 17px; }
+  .week h3 em { font-style: normal; color: var(--accent); margin-right: 6px; }
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .task input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+  .task input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .role { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+  .role b { display: block; color: var(--accent); margin-bottom: 4px; }
+  .daily {
+    background: var(--green-soft);
+    border: 1px dashed var(--green);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 15px;
+  }
+  .daily ol { margin: 6px 0 0; padding-left: 20px; }
+  .tip { color: var(--muted); font-size: 13px; text-align: center; margin-top: 26px; }
+  .actions { text-align: center; margin-top: 18px; }
+  button {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  @media print {
+    body { background: #fff; }
+    .actions, .progress-box button { display: none; }
+    .week, .card, .principle, .role { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>家庭整理计划</h1>
+    <p class="sub">4 周，一个区域一个区域来，把家一点点变轻松</p>
+  </header>
+
+  <div class="progress-box">
+    <strong>整体进度</strong>
+    <div class="bar"><i id="bar"></i></div>
+    <span class="pct" id="pct">0%</span>
+    <button id="reset" type="button">清空勾选</button>
+  </div>
+
+  <h2>开始前的 4 条原则</h2>
+  <div class="principles">
+    <div class="principle"><b>一次只弄一个区域</b><span>不贪多。今天只收玄关，就是胜利。</span></div>
+    <div class="principle"><b>30–45 分钟就停</b><span>定个计时器，累了明天继续，不要整理到崩溃。</span></div>
+    <div class="principle"><b>三箱法</b><span>留下 / 送走 / 待定。待定箱封好，30 天没打开就直接处理。</span></div>
+    <div class="principle"><b>给东西一个家</b><span>整理不是藏起来，而是每样东西都有固定位置。</span></div>
+  </div>
+
+  <h2>四周计划</h2>
+
+  <div class="week">
+    <h3><em>第 1 周</em>玄关 &amp; 客厅</h3>
+    <label class="task"><input type="checkbox" data-id="w1a"><span>清空鞋柜，只留当季常穿的鞋</span></label>
+    <label class="task"><input type="checkbox" data-id="w1b"><span>玄关放一个"出门托盘"：钥匙、口罩、门卡</span></label>
+    <label class="task"><input type="checkbox" data-id="w1c"><span>客厅台面只留 3 样物品，其余归位</span></label>
+    <label class="task"><input type="checkbox" data-id="w1d"><span>给遥控器、充电线固定一个"家"</span></label>
+    <label class="task"><input type="checkbox" data-id="w1e"><span>把随手放的杂物分给每个人，各自带回房间</span></label>
+  </div>
+
+  <div class="week">
+    <h3><em>第 2 周</em>厨房 &amp; 餐区</h3>
+    <label class="task"><input type="checkbox" data-id="w2a"><span>检查冰箱，扔掉过期食品</span></label>
+    <label class="task"><input type="checkbox" data-id="w2b"><span>同类调料放一起，贴上标签</span></label>
+    <label class="task"><input type="checkbox" data-id="w2c"><span>没盖子的保鲜盒配不上对就处理掉</span></label>
+    <label class="task"><input type="checkbox" data-id="w2d"><span>厨房台面只留每天用的电器</span></label>
+    <label class="task"><input type="checkbox" data-id="w2e"><span>餐桌清空，吃饭前全家一起收 5 分钟</span></label>
+  </div>
+
+  <div class="week">
+    <h3><em>第 3 周</em>卧室 &amp; 衣柜</h3>
+    <label class="task"><input type="checkbox" data-id="w3a"><span>衣服全拿出来，只留合身且喜欢的</span></label>
+    <label class="task"><input type="checkbox" data-id="w3b"><span>换季衣服收进收纳箱，写上标签</span></label>
+    <label class="task"><input type="checkbox" data-id="w3c"><span>床头只留一盏灯、一本书</span></label>
+    <label class="task"><input type="checkbox" data-id="w3d"><span>孩子的作品选 3 张展示，其余拍照存档</span></label>
+    <label class="task"><input type="checkbox" data-id="w3e"><span>床底只放有盖收纳盒，不放散装杂物</span></label>
+  </div>
+
+  <div class="week">
+    <h3><em>第 4 周</em>卫生间 &amp; 储物区</h3>
+    <label class="task"><input type="checkbox" data-id="w4a"><span>扔掉过期药品和护肤品</span></label>
+    <label class="task"><input type="checkbox" data-id="w4b"><span>毛巾、牙刷分人分色，一目了然</span></label>
+    <label class="task"><input type="checkbox" data-id="w4c"><span>储物区用透明箱 + 大标签</span></label>
+    <label class="task"><input type="checkbox" data-id="w4d"><span>打开"待定箱"做最后决定：留还是送走</span></label>
+    <label class="task"><input type="checkbox" data-id="w4e"><span>全家定好每周 15 分钟"复位时间"</span></label>
+  </div>
+
+  <h2>全家怎么分工</h2>
+  <div class="roles">
+    <div class="role"><b>大人</b>决定贵重物品去留；负责送捐、回收和丢弃。</div>
+    <div class="role"><b>孩子</b>整理自己的玩具、书桌和书包；给玩具拍照分类。</div>
+    <div class="role"><b>全家</b>每周固定 15 分钟，每人负责自己弄乱的那一块。</div>
+  </div>
+
+  <h2>每天 15 分钟"复位"</h2>
+  <div class="daily">
+    放一首歌，歌停就停，全家一起做：
+    <ol>
+      <li>每人收好自己区域的 3 样东西</li>
+      <li>台面清空，垃圾顺手带走</li>
+      <li>明早要用的东西放到门口托盘</li>
+    </ol>
+  </div>
+
+  <p class="tip">勾选会自动保存在这台电脑的浏览器里。也可以按 Ctrl+P 打印成纸质清单贴冰箱上。</p>
+  <div class="actions">
+    <button id="reset2" type="button">清空所有勾选</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'family-organize-plan-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"][data-id]'));
+  var bar = document.getElementById('bar');
+  var pct = document.getElementById('pct');
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function render() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      var checked = !!state[b.dataset.id];
+      b.checked = checked;
+      if (checked) done++;
+    });
+    var p = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      state[b.dataset.id] = b.checked;
+      save();
+      render();
+    });
+  });
+
+  function reset() {
+    if (!confirm('确定清空所有勾选吗？')) return;
+    state = {};
+    save();
+    render();
+  }
+  document.getElementById('reset').addEventListener('click', reset);
+  document.getElementById('reset2').addEventListener('click', reset);
+
+  render();
+})();
+</script>
+</body>
+</html>
