@@ -1,0 +1,10 @@
+{
+  "name": "page",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./site",
+    "base_path": "/page",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
